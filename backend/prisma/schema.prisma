@@ -39,6 +39,13 @@ enum PayoutStatus {
   FAILED
 }
 
+enum TransportMode {
+  BIKE
+  CAB
+  AUTO
+  METRO
+}
+
 // ─── Models ─────────────────────────────────────────────
 
 model User {
@@ -60,7 +67,7 @@ model User {
 }
 
 model Booking {
-  id                 String        @id @default(cuid())
+  id                 String         @id @default(cuid())
   userId             String
   userPhone          String
   pickup             String
@@ -69,28 +76,29 @@ model Booking {
   dropoff            String
   dropoffLat         Float?
   dropoffLng         Float?
-  tripType           TripType      @default(HIGH_RELIABILITY)
+  tripType           TripType       @default(HIGH_RELIABILITY)
+  transportMode      TransportMode  @default(CAB)
   providerId         String?
   providerType       ProviderType?
   state              BookingState
   previousState      BookingState?
   fareEstimate       Int
   fareActual         Int?
-  commissionRate     Float         @default(0.10)
+  commissionRate     Float          @default(0.10)
   commissionAmount   Int?
-  createdAt          DateTime      @default(now())
-  updatedAt          DateTime      @updatedAt
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
   confirmedAt        DateTime?
   startedAt          DateTime?
   completedAt        DateTime?
   failedAt           DateTime?
   timeoutAt          DateTime?
-  recoveryAttempts   Int           @default(0)
-  manualIntervention Boolean       @default(false)
+  recoveryAttempts   Int            @default(0)
+  manualIntervention Boolean        @default(false)
   metadata           Json?
 
-  user     User              @relation(fields: [userId], references: [id])
-  provider Provider?         @relation(fields: [providerId], references: [id])
+  user     User            @relation(fields: [userId], references: [id])
+  provider Provider?       @relation(fields: [providerId], references: [id])
   attempts BookingAttempt[]
   logs     BookingLog[]
 
@@ -100,6 +108,7 @@ model Booking {
   @@index([createdAt])
   @@index([providerId])
   @@index([timeoutAt])
+  @@index([transportMode])
 }
 
 model Provider {
@@ -107,6 +116,7 @@ model Provider {
   name            String
   phone           String        @unique
   type            ProviderType
+  transportMode   TransportMode @default(CAB)
   vehicleModel    String?
   vehiclePlate    String?
   apiEndpoint     String?
@@ -132,6 +142,7 @@ model Provider {
   @@index([active])
   @@index([reliability])
   @@index([phone])
+  @@index([transportMode])
 }
 
 model ProviderMetric {
