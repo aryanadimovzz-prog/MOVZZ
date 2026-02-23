@@ -10,6 +10,9 @@ CREATE TYPE "ProviderType" AS ENUM ('INDIVIDUAL_DRIVER', 'FLEET_OPERATOR');
 -- CreateEnum
 CREATE TYPE "PayoutStatus" AS ENUM ('PENDING', 'PROCESSING', 'COMPLETED', 'FAILED');
 
+-- CreateEnum
+CREATE TYPE "TransportMode" AS ENUM ('BIKE', 'CAB', 'AUTO', 'METRO');
+
 -- CreateTable
 CREATE TABLE "User" (
     "id" TEXT NOT NULL,
@@ -37,6 +40,7 @@ CREATE TABLE "Booking" (
     "dropoffLat" DOUBLE PRECISION,
     "dropoffLng" DOUBLE PRECISION,
     "tripType" "TripType" NOT NULL DEFAULT 'HIGH_RELIABILITY',
+    "transportMode" "TransportMode" NOT NULL DEFAULT 'CAB',
     "providerId" TEXT,
     "providerType" "ProviderType",
     "state" "BookingState" NOT NULL,
@@ -65,6 +69,7 @@ CREATE TABLE "Provider" (
     "name" TEXT NOT NULL,
     "phone" TEXT NOT NULL,
     "type" "ProviderType" NOT NULL,
+    "transportMode" "TransportMode" NOT NULL DEFAULT 'CAB',
     "vehicleModel" TEXT,
     "vehiclePlate" TEXT,
     "apiEndpoint" TEXT,
@@ -201,6 +206,9 @@ CREATE INDEX "Booking_providerId_idx" ON "Booking"("providerId");
 CREATE INDEX "Booking_timeoutAt_idx" ON "Booking"("timeoutAt");
 
 -- CreateIndex
+CREATE INDEX "Booking_transportMode_idx" ON "Booking"("transportMode");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "Provider_phone_key" ON "Provider"("phone");
 
 -- CreateIndex
@@ -214,6 +222,9 @@ CREATE INDEX "Provider_reliability_idx" ON "Provider"("reliability");
 
 -- CreateIndex
 CREATE INDEX "Provider_phone_idx" ON "Provider"("phone");
+
+-- CreateIndex
+CREATE INDEX "Provider_transportMode_idx" ON "Provider"("transportMode");
 
 -- CreateIndex
 CREATE INDEX "ProviderMetric_date_idx" ON "ProviderMetric"("date");
